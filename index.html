@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<link rel="manifest" href="manifest.json">
+<title>Abhinav Smart Calculator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;display:flex;
+ justify-content:center;align-items:center;padding:15px
+}
+.calculator{
+ width:100%;max-width:390px;
+ background:#111a2b;padding:22px;
+ border-radius:25px;
+ box-shadow:0 15px 45px #0008
+}
+h2{text-align:center;color:#55d6ff;margin:5px}
+.small{text-align:center;color:#8293aa;margin-bottom:22px}
+.screen{
+ background:#080e19;border-radius:16px;
+ padding:20px;margin-bottom:18px;
+ min-height:115px;text-align:right;
+ overflow:hidden
+}
+#history{color:#8495ae;font-size:16px;min-height:22px}
+#display{font-size:36px;overflow-wrap:anywhere;margin-top:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+button{
+ border:0;border-radius:14px;height:65px;
+ font-size:23px;color:white;background:#202e44
+}
+button:active{transform:scale(.94)}
+.op{background:#174a68;color:#62dcff}
+.clear{background:#713044}
+.equal{background:#087d9e;grid-row:span 2;height:141px}
+.zero{grid-column:span 2}
+.footer{text-align:center;color:#73849a;font-size:12px;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div class="calculator">
+<h2>ABHINAV</h2>
+<div class="small">SMART CALCULATOR</div>
+
+<div class="screen">
+<div id="history"></div>
+<div id="display">0</div>
+</div>
+
+<div class="keys">
+<button class="clear" onclick="clearAll()">AC</button>
+<button class="op" onclick="del()">DEL</button>
+<button class="op" onclick="add('%')">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
+
+<button class="zero" onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+
+<div class="footer">Made with ❤️ | Abhinav Calculator</div>
+</div>
+
+<script>
+let expression="";
+const display=document.getElementById("display");
+const history=document.getElementById("history");
+
+function show(){
+ display.textContent=expression?
+ expression.replace(/\*/g,"×").replace(/\//g,"÷"):"0";
+}
+
+function add(value){
+ if(expression.length>=35)return;
+ if(value==="."){
+  let part=expression.split(/[+\-*/%]/).pop();
+  if(part.includes("."))return;
+ }
+ expression+=value;
+ show();
+}
+
+function clearAll(){
+ expression="";
+ history.textContent="";
+ show();
+}
+
+function del(){
+ expression=expression.slice(0,-1);
+ show();
+}
+
+function calculate(){
+ if(!expression)return;
+ try{
+  if(!/^[0-9+\-*/%. ]+$/.test(expression))throw Error();
+  let result=Function('"use strict";return ('+expression+')')();
+  if(!Number.isFinite(result))throw Error();
+  history.textContent=display.textContent+" =";
+  expression=String(Number(result.toPrecision(12)));
+  show();
+ }catch(e){
+  display.textContent="Error";
+  expression="";
+ }
+}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+  .catch(err=>console.log("SW Error",err));
+ });
+}
+</script>
+</body>
+</html>
